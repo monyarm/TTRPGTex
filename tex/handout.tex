@@ -6,37 +6,149 @@
 \handoutallmodefalse
 
 \makeatletter
+\def\ttrpg@handoutskip{0.1cm}
+\def\ttrpg@imagehandoutscale{1}
+\def\ttrpg@handoutrows{2}
+\def\ttrpg@placeholderimage{placeholder}
+\newlength{\ttrpg@handoutrim}
+\setlength{\ttrpg@handoutrim}{6.2mm}
+\newlength{\ttrpg@imagehandoutheight}
+\RequirePackage{graphicx}
 \usepackage{tcolorbox}
 \tcbuselibrary{skins}
-\NewDocumentCommand\defineTextHandout{m m +m}{
-    \defineHandout{#1}{#2}{\begin{tcolorbox}[left=2mm,right=2mm,boxsep=0pt,before upper={\leftskip=0pt\relax\rightskip=0pt\relax\parindent=0pt\relax},before lower={\leftskip=0pt\relax\rightskip=0pt\relax\parindent=0pt\relax}]#3\end{tcolorbox}}
+\NewDocumentCommand\ttrpg@imagehandout{m m m}{%
+    \ifhandoutallmode
+        \def\ttrpg@imagehandoutfile{#3}%
+        \ifx\ttrpg@imagehandoutfile\ttrpg@placeholderimage
+            \rule{0pt}{0pt}%
+        \else
+            \if\relax\detokenize{#2}\relax
+                \begin{tcolorbox}[
+                    boxsep=0pt,
+                    left=0pt,
+                    right=0pt,
+                    top=0pt,
+                    bottom=0pt,
+                    width=\linewidth,
+                    colback=white,
+                ]
+                    \makebox[\linewidth][c]{\includegraphics[width=\linewidth,keepaspectratio]{#3}}
+                \end{tcolorbox}%
+            \else
+                \ttrpg@imagehandoutheight=\dimexpr(\textheight - \ttrpg@handoutrows\ttrpg@handoutrim)/\ttrpg@handoutrows\relax
+                \begin{tcolorbox}[
+                    boxsep=0pt,
+                    left=0pt,
+                    right=0pt,
+                    top=0pt,
+                    bottom=0pt,
+                    width=\linewidth,
+                    colback=white,
+                ]
+                    \makebox[\linewidth][c]{\includegraphics[width=\linewidth,height=\ttrpg@imagehandoutheight,keepaspectratio]{#3}}
+                \end{tcolorbox}%
+            \fi
+        \fi
+    \else
+        \begin{tcolorbox}[
+            boxsep=0pt,
+            left=0pt,
+            right=0pt,
+            top=0pt,
+            bottom=0pt,
+            width=#1\linewidth,
+            colback=white,
+        ]
+            \makebox[\linewidth][c]{\includegraphics[width=\linewidth]{#3}}
+        \end{tcolorbox}%
+    \fi
 }
-\NewDocumentCommand\defineCompactTextHandout{m m +m}{
-    \defineHandout{#1}{#2}{\begingroup\tcbset{before skip=0.1cm,after skip=0.1cm,left=2mm,right=2mm,boxsep=0pt,before upper={\leftskip=0pt\relax\rightskip=0pt\relax\parindent=0pt\relax},before lower={\leftskip=0pt\relax\rightskip=0pt\relax\parindent=0pt\relax}}\begin{tcolorbox}#3\end{tcolorbox}\endgroup}
+\NewDocumentCommand\defineTextHandout{s m m +m}{
+    \defineHandout{#2}{#3}{\begin{tcolorbox}[left=2mm,right=2mm,boxsep=0pt,before upper={\leftskip=0pt\relax\rightskip=0pt\relax\parindent=0pt\relax},before lower={\leftskip=0pt\relax\rightskip=0pt\relax\parindent=0pt\relax}]#4\end{tcolorbox}}
 }
-\NewDocumentCommand\defineImageHandout{m m m O{1} O{}}{
-    \defineHandout{#1}{#2}{\image[#4][#5]{#3}}
+\NewDocumentCommand\defineCompactTextHandout{s m m +m}{
+    \defineHandout{#2}{#3}{\begingroup\tcbset{before skip=0.1cm,after skip=0.1cm,left=2mm,right=2mm,boxsep=0pt,before upper={\leftskip=0pt\relax\rightskip=0pt\relax\parindent=0pt\relax},before lower={\leftskip=0pt\relax\rightskip=0pt\relax\parindent=0pt\relax}}\begin{tcolorbox}#4\end{tcolorbox}\endgroup}
 }
-\NewDocumentCommand\defineHandout{m m +m}{
-
-    \global\expandafter\gdef\csname handout@#1\endcsname{
+\NewDocumentCommand\defineImageHandout{s m m m O{1} O{}}{
+    \global\expandafter\def\csname handoutisimage@#2\endcsname{}%
+    \defineHandout{#2}{#3}{\ttrpg@imagehandout{#5}{#6}{#4}}
+}
+\NewDocumentCommand\defineHandout{m m +m}{%
+    \global\expandafter\def\csname handouttitle@#1\endcsname{#2}%
+    \global\expandafter\def\csname handoutcontent@#1\endcsname{%
         \begingroup
-        \tcbset{before skip=0.1cm,after skip=0.1cm}
+        \tcbset{before skip=\ttrpg@handoutskip,after skip=\ttrpg@handoutskip}
         #3
-        \endgroup
-        \noindent\begin{minipage}{\linewidth}
-            \captionsetup{labelformat=empty,skip=0mm}
-            \captionof{figure}{Handout \handoutNum{#1}: #2}
-        \end{minipage}\par
-    }
+        \endgroup}%
 }
+\NewDocumentCommand\handoutcaption{m m}{%
+    \noindent\begin{minipage}{#2}%
+        \captionsetup{labelformat=empty,skip=0mm,list=no}%
+        \captionof{figure}{Handout \handoutNum{#1}: \csname handouttitle@#1\endcsname}%
+    \end{minipage}\par}
+\NewDocumentCommand\handoutcaptionname{m m}{%
+    \noindent\setbox\z@\hbox{\handoutNum{#1}}%
+    \begin{minipage}{#2}%
+        \captionsetup{labelformat=empty,skip=0mm,list=no}%
+        \captionof{figure}{\csname handouttitle@#1\endcsname}%
+    \end{minipage}\par}
 \NewDocumentCommand\handout{m}{%
-
-    \ifcsname handout@#1\endcsname%
-        \csname handout@#1\endcsname
+    \ifcsname handoutcontent@#1\endcsname%
+        \csname handoutcontent@#1\endcsname
+        \handoutcaption{#1}{\linewidth}%
     \else%
         \PackageError{handout}{Handout `#1' not defined}{}%
     \fi%
+}
+
+\newlength{\ttrpg@hgroupcellw}
+\newlength{\ttrpg@hgroupsep}
+\newlength{\ttrpg@hgroupcelltarget}
+\newcount\ttrpg@hgcols
+\newcount\ttrpg@hgnmlast
+\newcount\ttrpg@hglinesp
+\newcount\ttrpg@hgcellsp
+\newcount\ttrpg@hgsepsp
+\newcounter{hgroupcell}
+\newif\ifhandoutgroupnumbered
+\NewDocumentCommand\defineHandoutGroup{m m}{%
+    \global\expandafter\def\csname hgroup@members@#1\endcsname{#2}}
+\NewDocumentCommand\handoutgroup{s m}{%
+    \begingroup
+    \IfBooleanTF{#1}{\handoutgroupnumberedfalse}{\handoutgroupnumberedtrue}%
+    \def\ttrpg@handoutskip{0pt}%
+    \abovecaptionskip=0\p@
+    \edef\ttrpg@hgids{#2}%
+    \setlength{\ttrpg@hgroupsep}{0pt}%
+    \setlength{\ttrpg@hgroupcelltarget}{0.23\textwidth}%
+    \ttrpg@hglinesp=\linewidth
+    \ttrpg@hgcellsp=\ttrpg@hgroupcelltarget
+    \ttrpg@hgsepsp=\ttrpg@hgroupsep
+    \ttrpg@hgcols=\numexpr(\ttrpg@hglinesp+\ttrpg@hgsepsp)/(\ttrpg@hgcellsp+\ttrpg@hgsepsp)\relax
+    \ifnum\ttrpg@hgcols<1 \ttrpg@hgcols=1 \fi
+    \ttrpg@hgnmlast=\ttrpg@hgcols \advance\ttrpg@hgnmlast by -1
+    \ttrpg@hgroupcellw=\dimexpr(\linewidth - \ttrpg@hgnmlast\ttrpg@hgroupsep)/\ttrpg@hgcols\relax
+    \setcounter{hgroupcell}{0}%
+    \noindent
+    \@for\ttrpg@hgid:=\ttrpg@hgids\do{%
+        \makebox[\ttrpg@hgroupcellw][c]{%
+            \begin{minipage}[t]{\ttrpg@hgroupcellw}\centering
+                \csname handoutcontent@\ttrpg@hgid\endcsname
+                \ifhandoutgroupnumbered
+                    \handoutcaption{\ttrpg@hgid}{\linewidth}%
+                \else
+                    \handoutcaptionname{\ttrpg@hgid}{\linewidth}%
+                \fi
+            \end{minipage}}%
+        \stepcounter{hgroupcell}%
+        \ifnum\value{hgroupcell}=\ttrpg@hgcols
+            \par\setcounter{hgroupcell}{0}\noindent
+        \else
+            \hspace{\ttrpg@hgroupsep}%
+        \fi
+    }%
+    \par
+    \endgroup
 }
 
 \NewDocumentCommand\handoutNum{m}{%
@@ -74,37 +186,37 @@
     boxsep=0pt
 }
 \def\@np@dc@grab#1#2\@newspaper@end{\lettrine[lines=3,lhang=0.15,nindent=0pt]{\textbf{#1}}{#2}}
-\NewDocumentCommand\defineNewspaperHandout{m m m m m m +m}{
-    \defineHandout{#1}{#2}{
+\NewDocumentCommand\defineNewspaperHandout{s m m m m m m +m}{
+    \defineHandout{#2}{#3}{
         \begin{newspaperclip}
-            {\centering{\Huge\bfseries #3}\par}
+            {\centering{\Huge\bfseries #4}\par}
             \vspace{1mm}
-            \noindent{\footnotesize\textit{#4}}\par
+            \noindent{\footnotesize\textit{#5}}\par
             \hrule height 1pt \kern 1pt \hrule height 0.5pt
             \vspace{1mm}
             {\centering
-                {\normalsize\bfseries #6}\\[0.25mm]
-                {\footnotesize\textit{By #5}}
+                {\Large\bfseries #7}\\[0.25mm]
+                {\footnotesize\textit{By #6}}
             \par}
             \vspace{1mm}
             \begingroup
             \setlength{\multicolsep}{0pt}
             \begin{multicols}{2}[\setlength{\columnsep}{3mm}]
-                \expandafter\@np@dc@grab#7\@newspaper@end
+                \expandafter\@np@dc@grab#8\@newspaper@end
             \end{multicols}
             \endgroup
         \end{newspaperclip}
     }
 }
-\NewDocumentCommand\defineNewspaperSnippet{m m m m +m}{
-    \defineHandout{#1}{#2}{
+\NewDocumentCommand\defineNewspaperSnippet{s m m m m +m}{
+    \defineHandout{#2}{#3}{
         \begin{newspaperclip}
             {\centering
-                {\normalsize\bfseries #3}\\[0.25mm]
-                {\footnotesize\textit{#4}}
+                {\Large\bfseries #4}\\[0.25mm]
+                {\footnotesize\textit{#5}}
             \par}
             \vspace{1mm}
-            #5
+            #6
         \end{newspaperclip}
     }
 }
@@ -124,21 +236,29 @@
     end
     table.sort(files)
 
-    local seen, ids = {}, {}
+    local seen, ids, fullwidth = {}, {}, {}
+    local setof = {}
     local slash = string.char(92)
     local percent = string.char(37)
     local open_brace = string.char(123)
     local close_brace = string.char(125)
-    local pattern = slash .. "define[" .. percent .. "a]+Handout" .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace
+    local idpattern = slash .. "define[" .. percent .. "a]+Handout([" .. percent .. "*]?)" .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace
+    local spattern = slash .. "defineHandoutGroup" .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace
     for _, filename in ipairs(files) do
         local file = io.open("handouts/" .. filename, "rb")
         if file then
             local contents = file:read("*all")
             file:close()
-            for id in contents:gmatch(pattern) do
+            for star, id in contents:gmatch(idpattern) do
                 if not seen[id] then
                     seen[id] = true
+                    fullwidth[id] = (star == "*")
                     table.insert(ids, id)
+                end
+            end
+            for setid, idlist in contents:gmatch(spattern) do
+                for member in idlist:gmatch("[^, ]+") do
+                    setof[member] = setid
                 end
             end
         end
@@ -152,9 +272,63 @@
         if numbers[left] == numbers[right] then return left < right end
         return numbers[left] < numbers[right]
     end)
-    for _, id in ipairs(ids) do
-        if not excluded[id] then tex.sprint(slash .. "handout" .. open_brace .. id .. close_brace) end
+
+    local open_cols = false
+    local function open_columns()
+        if not open_cols then
+            tex.sprint(slash .. "begin" .. open_brace .. "multicols*" .. close_brace .. open_brace .. "2" .. close_brace)
+            tex.sprint(slash .. "noindent")
+            open_cols = true
+        end
     end
+    local function close_columns()
+        if open_cols then
+            tex.sprint(slash .. "end" .. open_brace .. "multicols*" .. close_brace)
+            open_cols = false
+        end
+    end
+
+    local run = {}
+    local nrun = 0
+    local runset = nil
+    local function flush_run()
+        if nrun > 0 then
+            close_columns()
+            tex.sprint(slash .. "clearpage")
+            open_columns()
+            for i = 1, nrun do
+                tex.sprint(slash .. "handout" .. open_brace .. run[i] .. close_brace)
+            end
+            run = {}
+            nrun = 0
+            runset = nil
+        end
+    end
+
+    for _, id in ipairs(ids) do
+        if not excluded[id] then
+            local sid = setof[id]
+            if sid then
+                if runset ~= sid then
+                    flush_run()
+                    runset = sid
+                end
+                nrun = nrun + 1
+                run[nrun] = id
+            else
+                flush_run()
+                if fullwidth[id] then
+                    close_columns()
+                    tex.sprint(slash .. "handout" .. open_brace .. id .. close_brace)
+                else
+                    open_columns()
+                    tex.sprint(slash .. "handout" .. open_brace .. id .. close_brace)
+                end
+            end
+        end
+    end
+    flush_run()
+    close_columns()
 }
     \endgroup
 }
