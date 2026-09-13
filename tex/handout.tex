@@ -242,18 +242,23 @@
     local percent = string.char(37)
     local open_brace = string.char(123)
     local close_brace = string.char(125)
-    local idpattern = slash .. "define[" .. percent .. "a]+Handout([" .. percent .. "*]?)" .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace
+    local idpatterns = {
+        slash .. "define[" .. percent .. "a]+Handout([" .. percent .. "*]?)" .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace,
+        slash .. "defineNewspaper[" .. percent .. "a]+([" .. percent .. "*]?)" .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace,
+    }
     local spattern = slash .. "defineHandoutGroup" .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace .. open_brace .. "([^" .. close_brace .. "]+)" .. close_brace
     for _, filename in ipairs(files) do
         local file = io.open("handouts/" .. filename, "rb")
         if file then
             local contents = file:read("*all")
             file:close()
-            for star, id in contents:gmatch(idpattern) do
-                if not seen[id] then
-                    seen[id] = true
-                    fullwidth[id] = (star == "*")
-                    table.insert(ids, id)
+            for _, idpattern in ipairs(idpatterns) do
+                for star, id in contents:gmatch(idpattern) do
+                    if not seen[id] then
+                        seen[id] = true
+                        fullwidth[id] = (star == "*")
+                        table.insert(ids, id)
+                    end
                 end
             end
             for setid, idlist in contents:gmatch(spattern) do
