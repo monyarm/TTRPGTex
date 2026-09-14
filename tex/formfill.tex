@@ -1,0 +1,62 @@
+%% formfill.tex
+%% LaTeX interface for the ttrpg-core AcroForm pipeline.
+%%
+%% A "sheet driver" (e.g. coc7-pulp) maps a friendly JSON schema onto a form
+%% PDF's fields and executes the form's own Calculate JavaScript. The resulting
+%% values are baked into a static PDF, which is then included with
+%% \includegraphics (one book page per sheet page).
+
+\RequirePackage{graphicx}
+\RequirePackage{pdfpages}
+
+\makeatletter
+\newcommand{\ttrpg@sheetdriver}{coc7-pulp}
+
+% Space left around an inserted sheet page. The sheet artwork already carries
+% its own margin, so this is deliberately smaller than the book margins.
+\newlength{\ttrpgSheetMargin}
+\setlength{\ttrpgSheetMargin}{0.25in}
+\newlength{\ttrpgSheetWidth}
+\AtBeginDocument{%
+  \setlength{\ttrpgSheetWidth}{\dimexpr\paperwidth-2\ttrpgSheetMargin\relax}%
+}
+\NewDocumentCommand{\setSheetMargin}{m}{%
+  \setlength{\ttrpgSheetMargin}{#1}%
+  \setlength{\ttrpgSheetWidth}{\dimexpr\paperwidth-2\ttrpgSheetMargin\relax}%
+}
+
+%% \setSheetDriver{name} — choose the registered driver (default coc7-pulp).
+\NewDocumentCommand{\setSheetDriver}{m}{\def\ttrpg@sheetdriver{#1}}
+
+%% \setSheetDataDir{path} — directory holding <stem>.json pregens.
+\NewDocumentCommand{\setSheetDataDir}{m}{%
+  \directlua{
+    ttrpg_formfill = ttrpg_formfill or ttrpg_load_module("formfill")
+    ttrpg_coc7pulp = ttrpg_coc7pulp or ttrpg_load_module("coc7-pulp")
+    ttrpg_formfill.register_driver("coc7-pulp", ttrpg_coc7pulp)
+    ttrpg_formfill.configure_driver("\luaescapestring{\ttrpg@sheetdriver}",
+      { datadir = "\luaescapestring{#1}" })
+  }%
+}
+
+%% \pulpSheet{stem} — fill, calculate, bake, and include one pregen sheet.
+\NewDocumentCommand{\pulpSheet}{m}{%
+  \directlua{
+    ttrpg_formfill = ttrpg_formfill or ttrpg_load_module("formfill")
+    ttrpg_coc7pulp = ttrpg_coc7pulp or ttrpg_load_module("coc7-pulp")
+    ttrpg_formfill.register_driver("coc7-pulp", ttrpg_coc7pulp)
+    ttrpg_formfill.render_and_emit_tex("\luaescapestring{\ttrpg@sheetdriver}",
+      "\luaescapestring{#1}")
+  }%
+}
+
+%% \pulpSheets — render every JSON found in the configured data directory.
+\NewDocumentCommand{\pulpSheets}{}{%
+  \directlua{
+    ttrpg_formfill = ttrpg_formfill or ttrpg_load_module("formfill")
+    ttrpg_coc7pulp = ttrpg_coc7pulp or ttrpg_load_module("coc7-pulp")
+    ttrpg_formfill.register_driver("coc7-pulp", ttrpg_coc7pulp)
+    ttrpg_formfill.render_all_tex("\luaescapestring{\ttrpg@sheetdriver}")
+  }%
+}
+\makeatother

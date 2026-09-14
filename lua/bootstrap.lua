@@ -23,6 +23,9 @@ function M.init(sty_path)
   ttrpg_register_module("ogl")
   ttrpg_register_module("folder_counter")
   ttrpg_register_module("randomtable")
+  ttrpg_register_module("pdfkit")
+  ttrpg_register_module("formfill")
+  ttrpg_register_module("coc7-pulp")
 
   function ttrpg_load_module(name)
     local loaded = package.loaded[name]

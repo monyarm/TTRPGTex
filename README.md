@@ -25,6 +25,37 @@ This library provides a collection of LaTeX packages, styles, and Lua scripts de
 - **folder_counter.lua**: Automatic folder and section counting
 - **xp.lua**: Experience point calculations and tables
 - **utils.lua**: General utility functions
+- **pdfkit.lua**: Minimal PDF reader/writer (xref streams, object streams, FlateDecode)
+- **formfill.lua**: AcroForm fill → Calculate-JS → baked PDF pipeline
+- **coc7-pulp.lua**: Call of Cthulhu 7e (Pulp) investigator-sheet driver
+
+### Bundled Assets
+- **templates/CoC7_Investigator_Sheet_Pulp_autocalc.pdf**: Chaosium's Pulp
+  Cthulhu autocalc investigator sheet, used under the OneBookShelf Community
+  Content program. See the adjacent `.LICENSE.txt`.
+
+## Form filling
+
+Pregen investigators are authored as JSON in a data directory (project-side,
+default `data/pregen/`) and typeset with the `\pulpSheet{stem}` /
+`\pulpSheets` commands. The pipeline loads the template AcroForm, runs the
+sheet's own Calculate JavaScript through Node (`js/acroform_calc.mjs`), then
+bakes the resulting values into a static PDF (hidden optional-content layers
+are stripped) that `\includepdf` inserts raw. Requires
+`lualatex --shell-escape` and `node` on `PATH`.
+
+The `coc7-pulp` JSON schema:
+
+- `attributes`: raw rolled values (pre-×5); the driver multiplies by 5.
+- `luck`: starting Luck as shown on the sheet.
+- `talents`: array of strings, one per row.
+- `portrait`: optional image path for the portrait field (defaults to the
+  driver's placeholder).
+- `skills.occupation` / `.archetype` / `.personal`: skill name → **points
+  allocated** on top of the skill's base %. Multi-slot skills are named with a
+  trailing parenthetical, e.g. `"Art/Craft (Photography)"`. The personal pool
+  (INT×2) is validated; occupation/archetype pools are not.
+- `weapons`: ammo/malfunction default to `-`.
 
 ## Requirements
 

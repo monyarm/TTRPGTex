@@ -1,0 +1,25 @@
+CoC7_Investigator_Sheet_Pulp_autocalc.pdf
+==========================================
+
+Publisher:  Chaosium Inc.
+Product:    Call of Cthulhu 7th Edition Investigator Sheets (Pulp)
+Source:     https://downloads.chaosium.com/call-of-cthulhu/cha2300-investigator-sheets/
+            CoC7_Investigator_Sheet_Pulp_autocalc.pdf
+
+Used with permission under the OneBookShelf (OBS) Community Content program
+(Miskatonic Repository). This file is redistributed unmodified as a build
+input for the ttrpg-core LaTeX form-filling pipeline.
+
+Call of Cthulhu is a Trademark of Chaosium Inc. and is used with their
+permission via the OBS Community Content program. For more information
+please visit Chaosium's website: www.chaosium.com
+
+The Miskatonic Repository Logo is used under license.
+
+Derived PDFs produced by this library (filled and/or flattened investigator
+sheets) are Fan/Community Content and are subject to the OneBookShelf
+Community Content Agreement for the Miskatonic Repository. They may not be
+sold or redistributed as standalone products outside of that agreement.
+
+This notice applies to CoC7_Investigator_Sheet_Pulp_autocalc.pdf only; the
+ttrpg-core library itself is distributed under the MIT License (see LICENSE).
