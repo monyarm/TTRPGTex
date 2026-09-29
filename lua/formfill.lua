@@ -324,6 +324,22 @@ local function wrap_text(text, width, size)
   return out
 end
 
+-- PNG signature (8 bytes).
+local PNG_SIG = "\137\80\78\71\13\10\26\10"
+
+local function is_png(data)
+  return #data >= 8 and data:sub(1, 8) == PNG_SIG
+end
+
+-- Convert a PNG file to JPEG via ImageMagick; returns temp path or nil.
+local function png_to_jpeg(png_path)
+  local tmp = os.tmpname() .. ".jpg"
+  local cmd = string.format('convert "%s" -quality 95 "%s" 2>/dev/null', png_path, tmp)
+  local ok = os.execute(cmd)
+  if ok and lfs.attributes(tmp, "size") then return tmp end
+  return nil
+end
+
 -- JPEG dimensions/components straight from the SOF marker.
 local function jpeg_info(data)
   if data:sub(1, 2) ~= "\255\216" then return nil end
@@ -348,15 +364,29 @@ local function jpeg_info(data)
   return nil
 end
 
--- Reads a JPEG and returns (image-dict, bytes, width, height) for DCTDecode
--- embedding without recompression.
+-- Reads an image (JPEG or PNG) and returns (image-dict, bytes, width, height)
+-- for DCTDecode embedding.  PNGs are converted to JPEG via ImageMagick first.
 local function embed_image(path)
   local f = io.open(path, "rb")
   if not f then return nil end
   local data = f:read("*a")
   f:close()
+
+  -- Convert PNG to JPEG on the fly.
+  local tmp_jpeg
+  if is_png(data) then
+    tmp_jpeg = png_to_jpeg(path)
+    if not tmp_jpeg then return nil end
+    f = io.open(tmp_jpeg, "rb")
+    data = f:read("*a")
+    f:close()
+  end
+
   local w, h, comp = jpeg_info(data)
-  if not w then return nil end
+  if not w then
+    if tmp_jpeg then os.remove(tmp_jpeg) end
+    return nil
+  end
   local cs = comp == 1 and "DeviceGray" or (comp == 4 and "DeviceCMYK" or "DeviceRGB")
   local dict = pdf.dict({
     Type = pdf.name("XObject"),
@@ -367,6 +397,7 @@ local function embed_image(path)
     BitsPerComponent = 8,
     Filter = pdf.name("DCTDecode"),
   })
+  if tmp_jpeg then os.remove(tmp_jpeg) end
   return dict, data, w, h
 end
 
@@ -559,9 +590,10 @@ function M.print_bytes(doc, model, values, images)
                   page_images[#page_images + 1] = { name = imname, ref = pdf.ref(imnum, 0) }
                   local scale = math.min(w / iw, h / ih)
                   local dw, dh = iw * scale, ih * scale
+                  local img_offset = 0.5  -- shift portrait down slightly
                   ops[#ops + 1] = string.format(
                     "q %.3f 0 0 %.3f %.3f %.3f cm /%s Do Q",
-                    dw, dh, x1 + (w - dw) / 2, y1 + (h - dh) / 2, imname)
+                    dw, dh, x1 + (w - dw) / 2, y1 + (h - dh) / 2 - img_offset, imname)
                 end
               else
                 local val = values[name]

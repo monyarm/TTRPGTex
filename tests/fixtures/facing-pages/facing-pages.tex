@@ -1,0 +1,24 @@
+\documentclass{article}
+\usepackage{ttrpg-core}
+\begin{document}
+Occupied page one.
+\clearpage
+Occupied even seed.
+\label{facing:occupied-even}
+\BeginFacingSpread
+\label{facing:spread-left}
+Facing spread left.
+\newpage
+\label{facing:spread-right}
+Facing spread right.
+\EndFacingSpread
+
+\BeginEvenPage
+\label{facing:even-fresh}
+Even page from occupied odd page.
+\clearpage
+\hbox{}\newpage
+\BeginEvenPage
+\label{facing:even-noop}
+Empty even page.
+\end{document}

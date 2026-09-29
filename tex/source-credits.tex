@@ -1,0 +1,20 @@
+\providecommand{\sourceCredits}[1]{%
+  \directlua{%
+    ttrpg_source_credits = ttrpg_source_credits or ttrpg_load_module("source-credits")
+    ttrpg_source_credits.render_credits("\luaescapestring{#1}", "sources", "Source Credits")
+  }%
+}
+
+\providecommand{\sourceBibliography}[1]{%
+  \directlua{%
+    ttrpg_source_credits = ttrpg_source_credits or ttrpg_load_module("source-credits")
+    ttrpg_source_credits.render_bibliography("\luaescapestring{#1}", "sources", "Source Bibliography")
+  }%
+}
+
+\providecommand{\sourceCreditSpec}[1]{%
+  \directlua{%
+    ttrpg_source_credits = ttrpg_source_credits or ttrpg_load_module("source-credits")
+    tex.sprint(ttrpg_source_credits.format_spec("\luaescapestring{#1}"))
+  }%
+}

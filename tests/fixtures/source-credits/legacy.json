@@ -1,0 +1,14 @@
+{
+  "comics": [
+    {
+      "title": "Legacy Title",
+      "issues": [1, 3, 4],
+      "years": 1940
+    },
+    {
+      "title": "Shared Title",
+      "issues": "5-7",
+      "years": "1942"
+    }
+  ]
+}

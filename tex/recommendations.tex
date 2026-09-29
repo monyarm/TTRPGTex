@@ -1,0 +1,14 @@
+%% Shared Appendix N: Recommendations support.
+\newcommand{\recommendationsAppendix}[1]{%
+  \setcounter{chapter}{13}%
+  \chapter{Appendix N: Recommendations}%
+  \setlength{\parskip}{0pt}%
+  \begin{multicols*}{2}%
+    The following works helped shape the tone and ideas of this book. They are
+    offered as inspiration for Keepers and are not exhaustive or ranked.
+    \directlua{%
+      local renderer = ttrpg_load_module("recommendations")
+      renderer.render("\luaescapestring{#1}")
+    }%
+  \end{multicols*}%
+}

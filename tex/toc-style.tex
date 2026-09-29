@@ -1,0 +1,25 @@
+\RequirePackage[titles]{tocloft}
+
+\makeatletter
+\newcommand{\TTRPGApplyTOCStyle}{%
+  \renewcommand{\cfttoctitlefont}{\hfill\bfseries\sffamily}%
+  \renewcommand{\cftchappagefont}{\normalfont\scriptsize\bfseries}%
+  \renewcommand{\cftsecpagefont}{\normalfont\scriptsize}%
+  \renewcommand{\cftchapfont}{\normalfont\scriptsize\bfseries}%
+  \renewcommand{\cftsecfont}{\normalfont\scriptsize}%
+  \renewcommand\cftchapafterpnum{\vskip-1em}%
+  \renewcommand\cftsecafterpnum{\vskip-1em}%
+  \setlength\cftbeforechapskip{1em}%
+  \setlength\cftbeforesecskip{1em}%
+  \setlength\cftchapindent{0.1em}%
+  \setlength\cftsecindent{0.1em}%
+  \renewcommand{\@pnumwidth}{1em}%
+  \renewcommand{\@tocrmarg}{2em}%
+  \renewcommand{\cftchapleader}{\cftdotfill{\cftsecdotsep}}%
+  \renewcommand{\cftsecleader}{\cftdotfill{\cftsecdotsep}}%
+  \renewcommand\columnseprulecolor{\hspace{2.4em}}%
+  \renewcommand\cfttocprehook{\begin{multicols*}{3}}%
+  \renewcommand\cfttocposthook{\end{multicols*}}%
+  \renewcommand{\contentsname}{\centering\large Table of Contents\par\vskip1em}%
+}
+\makeatother

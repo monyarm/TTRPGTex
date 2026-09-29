@@ -1,0 +1,15 @@
+\input{tex/source-credits.tex}
+
+\newcommand{\comicCredits}[1]{%
+  \directlua{%
+    ttrpg_comic_credits = ttrpg_comic_credits or ttrpg_load_module("comic-credits")
+    ttrpg_comic_credits.render("\luaescapestring{#1}")
+  }%
+}
+
+\newcommand{\comicCreditSpec}[1]{%
+  \directlua{%
+    ttrpg_comic_credits = ttrpg_comic_credits or ttrpg_load_module("comic-credits")
+    tex.sprint(ttrpg_comic_credits.format_spec("\luaescapestring{#1}"))
+  }%
+}

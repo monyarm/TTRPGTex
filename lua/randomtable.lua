@@ -30,7 +30,72 @@
 local M = {}
 local utils = require("utils")
 
-function M.generate(csv_path)
+local function parse_die(raw, column, row_number, csv_path)
+  local value = raw and tonumber(raw)
+  if not value or value % 1 ~= 0 or value < 1 or value > 6 then
+    error("randomtable: d66 CSV '" .. csv_path .. "' row " .. row_number .. ", column " .. column .. " must be an integer from 1 to 6")
+  end
+  return value
+end
+
+local function generate_d66(rows, header, csv_path)
+  if #header < 3 then
+    error("randomtable: d66 CSV '" .. csv_path .. "' must have two die columns and at least one result column")
+  end
+
+  local by_die = {}
+  for row_number = 2, #rows do
+    local row = rows[row_number]
+    if #row ~= #header then
+      error("randomtable: d66 CSV '" .. csv_path .. "' row " .. row_number .. " has " .. #row .. " fields; expected " .. #header)
+    end
+    local first = parse_die(row[1], 1, row_number, csv_path)
+    local second = parse_die(row[2], 2, row_number, csv_path)
+    local key = (first - 1) * 6 + second
+    if by_die[key] then
+      error("randomtable: d66 CSV '" .. csv_path .. "' has duplicate combination " .. first .. second)
+    end
+    by_die[key] = row
+  end
+
+  for key = 1, 36 do
+    if not by_die[key] then
+      error("randomtable: d66 CSV '" .. csv_path .. "' must contain all 36 combinations")
+    end
+  end
+
+  local spec = {"c"}
+  for column = 3, #header do
+    spec[#spec + 1] = (column == 3) and "X" or "c"
+  end
+  local colspec = "|" .. table.concat(spec, "|") .. "|"
+
+  tex.print("\\begin{tabularx}{\\linewidth}{" .. colspec .. "}")
+  tex.print("\\hline")
+
+  local headerline = {"\\textbf{d66}"}
+  for column = 3, #header do
+    headerline[#headerline + 1] = "\\textbf{" .. (header[column] or "") .. "}"
+  end
+  tex.print(table.concat(headerline, " & ") .. " \\\\")
+  tex.print("\\hline")
+
+  for key = 1, 36 do
+    local first = math.floor((key - 1) / 6) + 1
+    local second = (key - 1) % 6 + 1
+    local row = by_die[key]
+    local line = {tostring(first) .. tostring(second)}
+    for column = 3, #header do
+      line[#line + 1] = row[column] or ""
+    end
+    tex.print(table.concat(line, " & ") .. " \\\\")
+  end
+
+  tex.print("\\hline")
+  tex.print("\\end{tabularx}")
+end
+
+function M.generate(csv_path, die_option)
   local resolved = csv_path
   if kpse and kpse.find_file then
     resolved = kpse.find_file(csv_path) or csv_path
@@ -42,6 +107,14 @@ function M.generate(csv_path)
   end
 
   local header = rows[1]
+
+  if die_option == "die=d66" then
+    generate_d66(rows, header, csv_path)
+    return
+  end
+  if die_option ~= nil and die_option ~= "" and die_option ~= "die=dN" then
+    error("randomtable: unsupported option '" .. tostring(die_option) .. "'")
+  end
 
   -- Find an optional "dice" column (case-insensitive); it is excluded
   -- from the displayed columns and instead controls die numbering.

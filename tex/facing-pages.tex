@@ -1,0 +1,39 @@
+\makeatletter
+\newif\ifttrpg@emptycurrentpage
+\def\ttrpg@checkcurrentpage{%
+  \ifhmode
+    \ttrpg@emptycurrentpagefalse
+  \else
+    \ifdim\pagetotal=0pt\relax
+      \ttrpg@emptycurrentpagetrue
+    \else
+      \ttrpg@emptycurrentpagefalse
+    \fi
+  \fi
+}
+
+\newcommand{\BeginEvenPage}{%
+  \ttrpg@checkcurrentpage
+  \ifodd\value{page}\relax
+    \clearpage
+  \else
+    \ifttrpg@emptycurrentpage
+    \else
+      \clearpage
+      \ifodd\value{page}\relax
+        \hbox{}\newpage
+      \fi
+    \fi
+  \fi
+}
+
+\newcommand{\BeginFacingSpread}{%
+  \BeginEvenPage
+  \begingroup
+}
+
+\newcommand{\EndFacingSpread}{%
+  \par
+  \endgroup
+}
+\makeatother

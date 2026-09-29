@@ -48,12 +48,14 @@ local group_by_chapter
 
 local parser_source_mtime = nil
 do
-  local info = debug.getinfo(parser.parse, "S")
-  if info and type(info.source) == "string" and info.source:sub(1, 1) == "@" then
-    local parser_path = info.source:sub(2)
-    local p_attr = lfs.attributes(parser_path)
-    if p_attr then
-      parser_source_mtime = p_attr.modification
+  if debug and type(debug.getinfo) == "function" then
+    local info = debug.getinfo(parser.parse, "S")
+    if info and type(info.source) == "string" and info.source:sub(1, 1) == "@" then
+      local parser_path = info.source:sub(2)
+      local p_attr = lfs.attributes(parser_path)
+      if p_attr then
+        parser_source_mtime = p_attr.modification
+      end
     end
   end
 end

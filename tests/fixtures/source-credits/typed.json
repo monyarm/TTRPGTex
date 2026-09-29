@@ -1,0 +1,39 @@
+{
+  "sources": [
+    {
+      "id": "shared-comic",
+      "kind": "comic",
+      "title": "Shared Title",
+      "issue": "2-4,6",
+      "date": "1940-1941",
+      "publisher": "Example Press",
+      "creators": ["Ada Writer", "Bo Artist"],
+      "rights": "Example Press permission",
+      "notes": "First appearance"
+    },
+    {
+      "id": "other-book",
+      "kind": "book",
+      "title": "Other Book",
+      "issue": "1",
+      "date": "2020",
+      "publisher": "Example Press",
+      "creators": "Cy Writer",
+      "rights": "Example Press license",
+      "notes": "Reference work"
+    },
+    {
+      "id": "text-book",
+      "kind": "book",
+      "title": "Text Book",
+      "date": "Spring 2020"
+    },
+    {
+      "id": "escaped-values",
+      "kind": "comic",
+      "title": "Escaped Values",
+      "issue": "A&B",
+      "date": "Spring_2020"
+    }
+  ]
+}
