@@ -273,6 +273,22 @@ local function extract_records(data, field, fallback)
   return record_list(value)
 end
 
+-- entry_credits(json_path, field) → the credit records declared by one entry.
+--
+-- Unlike collect_records this reads a single JSON file (typically the entry
+-- currently being typeset, named by \currentsource) and does not merge.
+function M.entry_credits(json_path, field)
+  if not json_path or json_path == "" then return {} end
+  local handle = io.open(json_path, "r")
+  if not handle then return {} end
+  local text = handle:read("*a")
+  handle:close()
+  utils.force_tex_input_record(json_path)
+  local data = decode(text)
+  if type(data) ~= "table" then return {} end
+  return extract_records(data, field or "source", false)
+end
+
 function M.collect_records(dirs_csv, field, fallback)
   local records = {}
   field = field or "sources"
@@ -326,9 +342,13 @@ local function record_spec_text(record, field, legacy)
   return list_text(value, ", ")
 end
 
-local function render_credit_line(record, include_metadata)
+-- credit_text(record, include_metadata) → TeX fragment for one credit, with no
+-- paragraph break of its own.
+--
+-- Shape: \textbf{Title} \textit{kind} #issues (dates), creators, publisher
+function M.credit_text(record, include_metadata)
   local slash = string.char(92)
-  local line = slash .. "noindent" .. slash .. "textbf{" .. tex_escape(record.title) .. "}"
+  local line = slash .. "textbf{" .. tex_escape(record.title) .. "}"
   if include_metadata and has_value(record.kind) then
     line = line .. " " .. slash .. "textit{" .. tex_escape(record.kind) .. "}"
   end
@@ -336,10 +356,32 @@ local function render_credit_line(record, include_metadata)
   local dates = record_spec_text(record, "date", "years")
   if issues ~= "" then line = line .. " " .. slash .. "#" .. tex_escape(issues) end
   if dates ~= "" then line = line .. " (" .. tex_escape(dates) .. ")" end
+  if include_metadata and has_value(record.creators) then
+    line = line .. ", " .. tex_escape(list_text(record.creators, " & "))
+  end
   if include_metadata and has_value(record.publisher) then
     line = line .. ", " .. tex_escape(record.publisher)
   end
-  emit(line .. slash .. "par")
+  return line
+end
+
+-- credit_line(record, include_metadata) → standalone paragraph for one credit.
+function M.credit_line(record, include_metadata)
+  return "\\noindent" .. M.credit_text(record, include_metadata) .. "\\par"
+end
+
+-- credit_summary(records, include_metadata, separator) → one TeX fragment
+-- holding every credit, separated by `separator` ("; " reads best inline).
+function M.credit_summary(records, include_metadata, separator)
+  local parts = {}
+  for _, record in ipairs(records or {}) do
+    parts[#parts + 1] = M.credit_text(record, include_metadata)
+  end
+  return table.concat(parts, separator or "; ")
+end
+
+local function render_credit_line(record, include_metadata)
+  emit(M.credit_line(record, include_metadata))
 end
 
 function M.render_credits(dirs_csv, field, heading, include_metadata, fallback)

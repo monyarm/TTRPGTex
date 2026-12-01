@@ -455,6 +455,11 @@ function M.parse(json_path, cache_path, user_macro, file_stem)
   -- which is useful for debugging or conditional formatting.
   lines[#lines + 1] =
     "\\def\\currentfile{" .. utils.escape_tex_value(file_stem) .. "}"
+  -- \currentsource is the JSON path the entry was generated from.  \currentfile
+  -- is only a cache stem and cannot be reversed, so helper modules that need to
+  -- re-read the source data (see coc7-character.lua) use this instead.
+  lines[#lines + 1] =
+    "\\def\\currentsource{" .. utils.escape_tex_value(json_path) .. "}"
   lines[#lines + 1] = ""
 
   -- Recursively emit all key → value definitions

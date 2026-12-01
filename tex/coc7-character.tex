@@ -1,0 +1,195 @@
+% coc7-character.tex
+% TeX accessors for the CoC7/Pulp statistics computed by lua/coc7-character.lua.
+%
+% Every macro reads the entry currently being typeset, whose JSON path the
+% scanner writes to \currentsource, so templates never pass file paths around.
+% token.get_macro() hands that path to Lua: \directlua does not expand its own
+% argument, so expanding it in TeX first would need an \edef dance.
+%
+%   \cocSevenReferenceDir{data}   where the rulebook data files live
+%   \cocStat{variant}{key}        hp, mp, san, max_san, luck, mov, db, build
+%   \cocAttr{variant}{STAT}       STR CON DEX INT SIZ POW APP EDU, after age
+%   \cocLabel{variant}{key}       occupation, age, archetype, core, core_value,
+%                                 talents
+%   \cocVariantLabel{variant}     "Call of Cthulhu 7e", "Pulp Cthulhu", …
+%   \cocSkillCount{variant}       number of printable skill rows
+%   \cocSkillName{variant}{i}     \cocSkillValue{variant}{i}
+%   \cocWeaponCount               \cocWeaponField{i}{key}; key "value" returns
+%                                 "CoC7|Pulp"
+%   \cocWarningCount              \cocWarningText{i}
+%   \cocHasPulp                   "true" when the entry declares a pulp block
+
+\newcommand{\ttrpgCocEntryPath}{token.get_macro("currentsource")}
+
+% ── Conditionals ──────────────────────────────────────────────────────────────
+% etoolbox's \ifstrequal compares \detokenized arguments, so it can never see
+% through a macro such as \cocHasPulp.  These helpers expand first and compare
+% with \ifx instead.
+
+\def\ttrpgCocTrue{true}
+
+\newcommand{\ttrpgCocIfString}[4]{% #1 = expression, #2 = literal to match, #3/#4
+  \edef\ttrpgCocTemp{#1}%
+  \ifx\ttrpgCocTemp\relax
+    #4%
+  \else
+    \def\ttrpgCocMatch{#2}%
+    \ifx\ttrpgCocTemp\ttrpgCocMatch #3\else #4\fi
+  \fi
+}
+
+\newcommand{\ttrpgCocIfCount}[4]{% #1 = expression, #2/#3 = branches, #4 = limit
+  \edef\ttrpgCocTemp{#1}%
+  \ifnum\ttrpgCocTemp > #4\relax #2\else #3\fi
+}
+
+% \ifcocPulp{then}{else} -- the entry declares a pulp block.
+\newcommand{\ifcocPulp}[2]{%
+  \ttrpgCocIfString{\cocHasPulp}{true}{#1}{#2}%
+}
+
+% \ifcocLabel{variant}{key}{then}{else}
+\newcommand{\ifcocLabel}[4]{%
+  \ttrpgCocIfString{\cocHasLabel{#1}{#2}}{true}{#3}{#4}%
+}
+
+% \ifcocWarnings{then}{else}
+\newcommand{\ifcocWarnings}[2]{%
+  \ttrpgCocIfCount{\cocWarningCount}{#1}{#2}{0}%
+}
+
+% ── Configuration ─────────────────────────────────────────────────────────────
+
+\newcommand{\cocSevenReferenceDir}[1]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    ttrpg_coc7.set_reference_dir("\luaescapestring{#1}")
+  }%
+}
+
+% ── Statistics ────────────────────────────────────────────────────────────────
+
+\newcommand{\cocStat}[2]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.value(\ttrpgCocEntryPath, "#1", "#2")))
+  }%
+}
+
+\newcommand{\cocAttr}[2]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.attribute(\ttrpgCocEntryPath, "#1", "#2")))
+  }%
+}
+
+\newcommand{\cocLabel}[2]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.label(\ttrpgCocEntryPath, "#1", "#2")))
+  }%
+}
+
+\newcommand{\cocHasLabel}[2]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.has_label(\ttrpgCocEntryPath, "#1", "#2")))
+  }%
+}
+
+\newcommand{\cocVariantLabel}[1]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.variant_label("#1")))
+  }%
+}
+
+\newcommand{\cocHasPulp}{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.has_pulp(\ttrpgCocEntryPath)))
+  }%
+}
+
+% ── Skills ────────────────────────────────────────────────────────────────────
+
+\newcommand{\cocSkillCount}[1]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.skill_count(\ttrpgCocEntryPath, "#1")))
+  }%
+}
+
+\newcommand{\cocSkillName}[2]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.skill_field(\ttrpgCocEntryPath, "#1", #2, "name")))
+  }%
+}
+
+\newcommand{\cocSkillValue}[2]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.skill_field(\ttrpgCocEntryPath, "#1", #2, "value")))
+  }%
+}
+
+% ── Weapons ───────────────────────────────────────────────────────────────────
+
+\newcommand{\cocWeaponCount}{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.weapon_count(\ttrpgCocEntryPath)))
+  }%
+}
+
+\newcommand{\cocWeaponSkillValue}[2]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.weapon_skill_value(\ttrpgCocEntryPath, "#1", #2)))
+  }%
+}
+
+\newcommand{\cocWeaponField}[2]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.weapon_field(\ttrpgCocEntryPath, #1, "#2")))
+  }%
+}
+
+% ── Warnings ──────────────────────────────────────────────────────────────────
+
+\newcommand{\cocWarningCount}{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.warning_count(\ttrpgCocEntryPath)))
+  }%
+}
+
+\newcommand{\cocSkillRows}[1]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(ttrpg_coc7.skill_rows(\ttrpgCocEntryPath, "#1"))
+  }%
+}
+
+\newcommand{\cocWeaponRows}{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(ttrpg_coc7.weapon_rows(\ttrpgCocEntryPath))
+  }%
+}
+
+\newcommand{\cocWarningRows}{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(ttrpg_coc7.warning_rows(\ttrpgCocEntryPath))
+  }%
+}
+
+\newcommand{\cocWarningText}[1]{%
+  \directlua{%
+    ttrpg_coc7 = ttrpg_coc7 or ttrpg_load_module("coc7-character")
+    tex.sprint(tostring(ttrpg_coc7.warning_text(\ttrpgCocEntryPath, #1)))
+  }%
+}

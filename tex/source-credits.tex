@@ -1,14 +1,14 @@
-\providecommand{\sourceCredits}[1]{%
+\providecommand{\sourceCredits}[2][sources]{%
   \directlua{%
     ttrpg_source_credits = ttrpg_source_credits or ttrpg_load_module("source-credits")
-    ttrpg_source_credits.render_credits("\luaescapestring{#1}", "sources", "Source Credits")
+    ttrpg_source_credits.render_credits("\luaescapestring{#2}", "\luaescapestring{#1}", "Source Credits")
   }%
 }
 
-\providecommand{\sourceBibliography}[1]{%
+\providecommand{\sourceBibliography}[2][sources]{%
   \directlua{%
     ttrpg_source_credits = ttrpg_source_credits or ttrpg_load_module("source-credits")
-    ttrpg_source_credits.render_bibliography("\luaescapestring{#1}", "sources", "Source Bibliography")
+    ttrpg_source_credits.render_bibliography("\luaescapestring{#2}", "\luaescapestring{#1}", "Source Bibliography")
   }%
 }
 
@@ -16,5 +16,20 @@
   \directlua{%
     ttrpg_source_credits = ttrpg_source_credits or ttrpg_load_module("source-credits")
     tex.sprint(ttrpg_source_credits.format_spec("\luaescapestring{#1}"))
+  }%
+}
+
+% \entrySourceCredit[<field>]
+%
+% Renders the credit line(s) for the entry currently being typeset.  The entry's
+% JSON path comes from \currentsource, which the scanner writes into every cache
+% file; token.get_macro() hands it to Lua without \directlua having to expand
+% anything (it does not expand its own argument).
+\providecommand{\entrySourceCredit}[1][source]{%
+  \directlua{%
+    ttrpg_source_credits = ttrpg_source_credits or ttrpg_load_module("source-credits")
+    tex.sprint(ttrpg_source_credits.credit_summary(
+      ttrpg_source_credits.entry_credits(token.get_macro("currentsource"), "\luaescapestring{#1}"),
+      true, "; "))
   }%
 }

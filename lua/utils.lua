@@ -84,9 +84,12 @@ function M.escape_tex_value(v)
   local s = tostring(v)
   -- Protect already-escaped specials so user-authored TeX like \%, \#, \&
   -- survives round-tripping through the generator unchanged.
-  local protected = {}
+  -- (A counter, not #protected: the table is keyed by token, so its length
+  -- operator is always 0 and every escape would share one token.)
+  local protected, count = {}, 0
   s = s:gsub("\\([#%%&])", function(ch)
-    local token = "__TTRPG_ESC_" .. tostring(#protected + 1) .. "__"
+    count = count + 1
+    local token = "__TTRPG_ESC_" .. tostring(count) .. "__"
     protected[token] = "\\" .. ch
     return token
   end)
